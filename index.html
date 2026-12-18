@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>簡報編輯器</title>
+<style>
+body{margin:0;background:#EDF1EF;font-family:'Noto Sans TC',-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;color:#22303A}
+.wrap{max-width:860px;margin:0 auto;padding:48px 22px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:28px;letter-spacing:6px;color:#22555A;margin:0 0 6px}
+.sub{color:#5B6A72;font-size:14px;margin-bottom:30px}
+h2{font-size:14px;letter-spacing:6px;color:#2F6F73;margin:28px 0 10px}
+a.card .m{font-size:12px;color:#8a979c;margin-left:12px;letter-spacing:0}
+a.card{display:flex;justify-content:space-between;align-items:center;background:#FBFCFB;border:1px solid #D3DDDA;border-radius:14px;padding:18px 20px;margin-bottom:10px;text-decoration:none;color:inherit}
+a.card:hover{border-color:#2F6F73}
+.t{font-size:18px;letter-spacing:2px}.go{color:#2F6F73;font-size:14px}
+.keys{margin-top:40px;font-size:13px;color:#5B6A72;line-height:2}
+kbd{background:#fff;border:1px solid #c9d3d0;border-radius:4px;padding:1px 6px;font-size:12px}
+button{padding:9px 18px;border-radius:20px;border:1px solid #2f6f73;background:#fff;color:#2f6f73;font-size:15px;cursor:pointer;font-family:inherit}
+button.pri{background:#2f6f73;color:#fff}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center}
+.dlg .box{background:#fbfcfb;border-radius:16px;padding:24px;width:min(440px,92vw);font-size:15px;line-height:1.7}
+.dlg h3{margin:0 0 8px}
+.dlg input,.dlg select{width:100%;box-sizing:border-box;padding:9px 10px;border:1px solid #c9d3d0;border-radius:8px;font-size:15px;margin:4px 0 12px;font-family:inherit}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end}
+.err{color:#b4524a;font-size:14px;min-height:1.4em}
+.hint{font-size:13px;color:#5B6A72}
+</style></head><body><div class="wrap">
+<div class="top"><div><h1>簡報編輯器</h1><div class="sub">點一份簡報開始編輯。這裡是草稿，改好後請 Agent 把它放進課程網站。<a href="#" id="logout" style="color:#5B6A72;margin-left:10px">登出</a></div></div>
+<button class="pri" id="newBtn">＋ 新簡報</button></div>
+<div id="list"></div>
+<div class="keys">
+播放預覽（按「▶ 播放」）快捷鍵：<kbd>→</kbd> <kbd>空白</kbd> <kbd>PageDown</kbd> 下一頁　<kbd>←</kbd> <kbd>PageUp</kbd> 上一頁　<kbd>Home</kbd> <kbd>End</kbd> 第一頁／最後一頁　數字＋<kbd>Enter</kbd> 跳頁　<kbd>G</kbd> 目錄<br>
+<kbd>L</kbd> 光筆　<kbd>P</kbd> 鋼筆　<kbd>H</kbd> 螢光筆　<kbd>X</kbd> 橡皮擦　<kbd>T</kbd> 打字　<kbd>Z</kbd> 復原　<kbd>Y</kbd> 重做　<kbd>S</kbd> 快照　<kbd>C</kbd> 清除（會先自動留快照）　<kbd>B</kbd> 黑畫面　<kbd>F</kbd> 全螢幕　<kbd>E</kbd> 回到編輯<br>
+編輯：點一下選取，雙擊改字，拖藍色 ✥ 移動，拖右下角藍色方塊調大小，雙擊圖片換圖，<kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原，<kbd>Ctrl</kbd>+<kbd>S</kbd> 儲存
+</div>
+</div>
+
+<div class="dlg" id="dNew"><div class="box">
+  <h3>新增一份簡報</h3>
+  <div class="hint">新簡報會沿用你選的那一份簡報的版面和字型，先有一頁封面。</div>
+  <label>簡報名稱</label><input id="nTitle" placeholder="例如：練習愛自己 5 界線">
+  <label>沿用哪一份的版面</label><select id="nTpl"></select>
+  <label>放在哪一區</label><input id="nGroup" list="groups" placeholder="例如：練習愛自己"><datalist id="groups"></datalist>
+  <div class="err" id="nErr"></div>
+  <div class="row"><button id="nCancel">取消</button><button class="pri" id="nOk">建立</button></div>
+</div></div>
+
+<script src="auth.js"></script>
+<script>
+var DATA=SA.CFG.data, LIST=[];
+function $(s){ return document.querySelector(s); }
+function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function when(u){ if(!u) return ''; return u.slice(0,16).replace('T',' '); }
+function draw(){
+  var g={}, order=[]; LIST.forEach(function(d){ var k=d.group||'其他'; if(!g[k]){ g[k]=[]; order.push(k); } g[k].push(d); });
+  $('#list').innerHTML=order.length?order.map(function(k){ return '<h2>'+esc(k)+'</h2>'+g[k].map(function(d){ return '<a class="card" href="deck.html?d='+encodeURIComponent(d.id)+'"><span class="t">'+esc(d.title)+'<span class="m">'+esc(d.id)+(d.rev?'　第 '+d.rev+' 版':'')+(d.updated?'　'+esc(when(d.updated)):'')+'</span></span><span class="go">編輯 →</span></a>'; }).join(''); }).join(''):'<p class="hint">還沒有簡報。</p>';
+  $('#groups').innerHTML=order.map(function(k){ return '<option value="'+esc(k)+'">'; }).join('');
+  $('#nTpl').innerHTML=LIST.map(function(d){ return '<option value="'+esc(d.id)+'">'+esc(d.title)+'</option>'; }).join('');
+}
+SA.token().then(function(){ return SA.json(DATA,'decks.json'); }).then(function(L){ LIST=L||[]; draw(); })
+  .catch(function(e){ $('#list').innerHTML='<p class="err">讀不到草稿庫：'+esc(e&&e.message)+'</p>'; });
+$('#logout').onclick=function(e){ e.preventDefault(); SA.logout(); };
+$('#newBtn').onclick=function(){ $('#nErr').textContent=''; $('#dNew').style.display='flex'; $('#nTitle').focus(); };
+$('#nCancel').onclick=function(){ $('#dNew').style.display='none'; };
+$('#nOk').onclick=function(){
+  var title=$('#nTitle').value.trim(), group=$('#nGroup').value.trim()||'其他', er=$('#nErr'), tpl=$('#nTpl').value;
+  if(!title){ er.textContent='請寫簡報名稱。'; return; }
+  er.textContent='建立中……';
+  var id='d'+Date.now().toString(36);
+  (tpl?SA.json(DATA,'decks/'+tpl+'/deck.json'):Promise.resolve({faces:[],css:''}))
+  .then(function(src){
+    var parts=title.split(/\s+/), big=parts.length>1?parts.slice(0,-1).join(' '):title, small=parts.length>1?parts[parts.length-1]:'';
+    var d=new Date(), z=function(n){ return ('0'+n).slice(-2); }, now=d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())+'T'+z(d.getHours())+':'+z(d.getMinutes())+':'+z(d.getSeconds())+'+08:00';
+    var deck={id:id,title:title,rev:1,updated:now,faces:src.faces||[],fontsLocal:src.fontsLocal||[],css:src.css||'',slides:[{id:'cover',html:'<section id="cover" class="dark">\n<h1 class="cover-title rise">'+esc(big)+'</h1>\n'+(small?'<p class="cover-no rise2">'+esc(small)+'</p>\n':'')+'<hr class="cover-rule">\n</section>'}]};
+    var list=LIST.concat([{id:id,title:title,group:group,rev:1,updated:now}]);
+    return SA.commit(DATA,[{path:'decks/'+id+'/deck.json',content:SA.utf8b64(JSON.stringify(deck,null,1))},{path:'decks.json',content:SA.utf8b64(JSON.stringify(list,null,1))}],'新增簡報「'+title+'」')
+      .then(function(){ location.href='deck.html?d='+id; });
+  }).catch(function(e){ er.textContent=(e&&e.message)||'沒有成功，請再試一次。'; });
+};
+</script></body></html>
