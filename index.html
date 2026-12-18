@@ -24,7 +24,7 @@ button.pri{background:#2f6f73;color:#fff}
 .err{color:#b4524a;font-size:14px;min-height:1.4em}
 .hint{font-size:13px;color:#5B6A72}
 </style></head><body><div class="wrap">
-<div class="top"><div><h1>簡報編輯器</h1><div class="sub">點一份簡報開始編輯。這裡是草稿，改好後請 Agent 把它放進課程網站。<a href="#" id="logout" style="color:#5B6A72;margin-left:10px">登出</a></div></div>
+<div class="top"><div><h1>簡報編輯器</h1><div class="sub">點一份簡報開始編輯。這裡是草稿，改好後請 Agent 把它放進課程網站。<a href="#" id="logout" style="color:#5B6A72;margin-left:10px">登出</a><span style="color:#aab4b8;margin-left:10px;font-size:12px">v3</span></div></div>
 <button class="pri" id="newBtn">＋ 新簡報</button></div>
 <div id="list"></div>
 <div class="keys">
@@ -44,7 +44,7 @@ button.pri{background:#2f6f73;color:#fff}
   <div class="row"><button id="nCancel">取消</button><button class="pri" id="nOk">建立</button></div>
 </div></div>
 
-<script src="auth.js"></script>
+<script src="auth.js?v=3"></script>
 <script>
 var DATA=SA.CFG.data, LIST=[];
 function $(s){ return document.querySelector(s); }
