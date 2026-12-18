@@ -10,8 +10,8 @@ function b64(u8){ var s='',ch=0x8000; for(var i=0;i<u8.length;i+=ch) s+=String.f
 function ub64(s){ var b=atob(s),u=new Uint8Array(b.length); for(var i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
 function utf8b64(str){ return b64(new TextEncoder().encode(str)); }
 function kdf(pw,salt){ return crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']).then(function(k){ return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']); }); }
-function store(tok,remember){ try{ if(remember) localStorage.setItem('slides_tok',tok); else sessionStorage.setItem('slides_tok',tok); }catch(e){} }
-function forget(){ TOKEN=null; try{ localStorage.removeItem('slides_tok'); sessionStorage.removeItem('slides_tok'); }catch(e){} }
+function store(tok,remember){ try{ if(remember) localStorage.setItem('slides_editor_tok',tok); else sessionStorage.setItem('slides_editor_tok',tok); }catch(e){} }
+function forget(){ TOKEN=null; try{ localStorage.removeItem('slides_editor_tok'); sessionStorage.removeItem('slides_editor_tok'); }catch(e){} }
 
 // ---------- 對話框 ----------
 var css='.sa-dlg{position:fixed;inset:0;background:rgba(15,20,23,.82);z-index:9999;display:flex;align-items:center;justify-content:center;font-family:"Noto Sans TC",system-ui,sans-serif}'+
@@ -61,7 +61,7 @@ function setup(){
 }
 function token(){
   if(TOKEN) return Promise.resolve(TOKEN);
-  try{ var r=localStorage.getItem('slides_tok')||sessionStorage.getItem('slides_tok'); if(r){ TOKEN=r; return Promise.resolve(r); } }catch(e){}
+  try{ var r=localStorage.getItem('slides_editor_tok')||sessionStorage.getItem('slides_editor_tok'); if(r){ TOKEN=r; return Promise.resolve(r); } }catch(e){}
   if(waiting) return waiting;
   waiting=fetchAuth().then(function(a){ return a?login(a):setup(); }).then(function(t){ TOKEN=t; waiting=null; return t; });
   return waiting;
@@ -76,7 +76,7 @@ function raw(repo,path){ // 讀檔（回傳 Response）
   return fetch('https://api.github.com/repos/'+CFG.owner+'/'+repo+'/contents/'+encodeURI(path)+'?ref='+CFG.branch+'&t='+Date.now(),{headers:{Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github.raw'},cache:'no-store'})
     .then(function(r){ if(r.status===401){ forget(); throw new Error('登入過期，請重新整理後再輸入密碼。'); } return r; });
 }
-function json(repo,path){ return raw(repo,path).then(function(r){ if(!r.ok) throw new Error('讀不到 '+path); return r.json(); }); }
+function json(repo,path){ return raw(repo,path).then(function(r){ if(r.status===403||(r.status===404&&path==='decks.json')){ forget(); throw new Error('這把權杖讀不到草稿庫，請重新整理頁面再登入。'); } if(!r.ok) throw new Error('讀不到 '+path); return r.json(); }); }
 function list(repo,path){ return gh(repo,'GET','/contents/'+encodeURI(path)+'?ref='+CFG.branch).catch(function(){ return []; }); }
 function commit(repo,files,msg){ // 多個檔案一次存成一個版本；content 為 base64；del:true 表示刪除
   var head;
