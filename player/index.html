@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>簡報</title>
+<style>
+body{margin:0;background:#EDF1EF;font-family:'Noto Sans TC',-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;color:#22303A}
+.wrap{max-width:860px;margin:0 auto;padding:48px 22px}
+h1{font-size:28px;letter-spacing:6px;color:#22555A;margin:0 0 30px}
+h2{font-size:14px;letter-spacing:6px;color:#2F6F73;margin:28px 0 10px}
+a.c{display:flex;justify-content:space-between;align-items:center;background:#FBFCFB;border:1px solid #D3DDDA;border-radius:14px;padding:18px 20px;margin-bottom:10px;text-decoration:none;color:inherit}
+a.c:hover{border-color:#2F6F73}.t{font-size:18px;letter-spacing:2px}.go{color:#2F6F73;font-size:14px}
+.keys{margin-top:40px;font-size:13px;color:#5B6A72;line-height:2}
+kbd{background:#fff;border:1px solid #c9d3d0;border-radius:4px;padding:1px 6px;font-size:12px}
+</style></head><body><div class="wrap">
+<h1 id="h">簡報</h1>
+<div id="list"></div>
+<div class="keys">
+<kbd>→</kbd> <kbd>空白</kbd> 下一頁　<kbd>←</kbd> 上一頁　數字＋<kbd>Enter</kbd> 跳頁　<kbd>G</kbd> 目錄　<kbd>L</kbd> 光筆　<kbd>P</kbd> 畫筆　<kbd>H</kbd> 螢光筆　<kbd>X</kbd> 橡皮擦　<kbd>T</kbd> 打字　<kbd>S</kbd> 快照　<kbd>C</kbd> 清除　<kbd>B</kbd> 黑畫面　<kbd>F</kbd> 全螢幕
+</div></div>
+<script>
+function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+fetch('decks.json?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():[]; }).then(function(L){
+  var g={}, order=[]; L.forEach(function(d){ var k=d.group||''; if(!g[k]){ g[k]=[]; order.push(k); } g[k].push(d); });
+  if(order.length===1&&order[0]){ document.getElementById('h').textContent=order[0]; document.title=order[0]+'・簡報'; }
+  document.getElementById('list').innerHTML=L.length?order.map(function(k){ return (order.length>1&&k?'<h2>'+esc(k)+'</h2>':'')+g[k].map(function(d){ return '<a class="c" href="deck.html?d='+encodeURIComponent(d.id)+'"><span class="t">'+esc(d.title)+'</span><span class="go">播放 →</span></a>'; }).join(''); }).join(''):'<p>目前沒有簡報。</p>';
+});
+</script></body></html>
